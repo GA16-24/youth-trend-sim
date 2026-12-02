@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trend Game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;700&display=swap">
+<style>html, body { margin: 0; background: #fff; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// One frame of the game: the round number comes from the URL hash (#0 .. #60). record.py fills DATA.
+const DATA = /*DATA*/null
+const INK = '#1A1A1A', MUTED = '#767B84', ROSE = '#D45B6E', BLUE = '#2F80C8'
+const COLOUR = { local: MUTED, tv: ROSE, online: BLUE }
+const NAME = { local: 'A · 1976, local only', tv: 'B · 1976 + TV shock', online: 'C · online today' }
+const F = (w, px) => `${w} ${px}px "Shantell Sans", sans-serif`
+
+function pos(world, p, ox, cx, cy) {
+  const w = DATA.worlds[world]
+  const hub = w.hubs.indexOf(p)
+  if (hub >= 0) { const a = hub / w.hubs.length * 2 * Math.PI; return [ox + cx + 36 * Math.cos(a), cy + 36 * Math.sin(a)] }
+  const groups = 1000 / DATA.group, g = Math.floor(p / DATA.group), i = p % DATA.group
+  const a = g / groups * 2 * Math.PI - Math.PI / 2
+  // 20 people per group in a 4 x 5 block, placed on a ring of 50 groups
+  const gx = ox + cx + 238 * Math.cos(a), gy = cy + 238 * Math.sin(a)
+  return [gx + (i % 4 - 1.5) * 6.5, gy + (Math.floor(i / 4) - 2) * 6.5]
+}
+
+function draw(t) {
+  const ctx = document.getElementById('c').getContext('2d')
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1920, 1080)
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = INK; ctx.font = F(700, 46); ctx.textAlign = 'left'
+  ctx.fillText('the game running: one trend, three worlds', 60, 80)
+  ctx.textAlign = 'right'; ctx.font = F(700, 46); ctx.fillText(`round ${t} / ${DATA.rounds}`, 1860, 80)
+  ctx.font = F(400, 22); ctx.fillStyle = MUTED
+  ctx.fillText('sped up: 4 rounds per second', 1860, 114)
+  ctx.textAlign = 'left'
+  ctx.fillText('grey = not yet · bright red = excited, passing it on · pale red = joined, moved on', 60, 114)
+
+  const worlds = ['local', 'tv', 'online'], cy = 430
+  worlds.forEach((world, k) => {
+    const w = DATA.worlds[world], ox = 40 + k * 620, cx = 300
+    ctx.textAlign = 'center'; ctx.fillStyle = COLOUR[world] === MUTED ? INK : COLOUR[world]; ctx.font = F(700, 30)
+    ctx.fillText(NAME[world], ox + cx, 170)
+    // Long-distance friendships (online world): faint lines across the ring
+    ctx.strokeStyle = 'rgba(47,128,200,0.10)'; ctx.lineWidth = 1
+    for (const [a, b] of w.far) {
+      const [x1, y1] = pos(world, a, ox, cx, cy), [x2, y2] = pos(world, b, ox, cx, cy)
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
+    }
+    let joined = 0
+    w.joined_at.forEach((j, p) => {
+      const [x, y] = pos(world, p, ox, cx, cy)
+      const isHub = w.hubs.includes(p)
+      let fill = '#D5D9DF', r = 2.4
+      if (j !== null && j <= t) {
+        joined++
+        const excited = t - j <= DATA.excited
+        fill = excited ? ROSE : '#F2BCC5'; r = excited ? 3.4 : 2.6
+      }
+      if (isHub) r = 10
+      ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill()
+      if (isHub) { ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.stroke() }
+    })
+    if (world === 'online') { ctx.fillStyle = BLUE; ctx.font = F(400, 20); ctx.fillText('5 big accounts', ox + cx, cy + 66) }
+    if (world === 'tv' && t >= DATA.tv_round && t <= DATA.tv_round + 8) {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = ROSE; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.roundRect(ox + cx - 130, cy - 40, 260, 80, 12); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = ROSE; ctx.font = F(700, 30); ctx.fillText('TV show!', ox + cx, cy - 2)
+      ctx.font = F(400, 20); ctx.fillText('1 in 10 people see it', ox + cx, cy + 26)
+    }
+    ctx.fillStyle = INK; ctx.font = F(700, 30)
+    ctx.fillText(`${joined} joined (${Math.round(joined / 10)}%)`, ox + cx, 712)
+  })
+
+  // Live chart of all three worlds
+  const X0 = 160, X1 = 1760, Y0 = 980, Y1 = 775
+  const sx = r => X0 + (X1 - X0) * r / DATA.rounds, sy = pct => Y0 - (Y0 - Y1) * pct / 100
+  ctx.strokeStyle = INK; ctx.lineWidth = 2
+  ctx.beginPath(); ctx.moveTo(X0, Y1 - 10); ctx.lineTo(X0, Y0); ctx.lineTo(X1, Y0); ctx.stroke()
+  ctx.font = F(400, 18); ctx.fillStyle = MUTED; ctx.textAlign = 'right'
+  for (const pct of [50, 100]) {
+    ctx.fillText(`${pct}%`, X0 - 10, sy(pct) + 6)
+    ctx.strokeStyle = '#E4E6EA'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X0, sy(pct)); ctx.lineTo(X1, sy(pct)); ctx.stroke()
+  }
+  ctx.textAlign = 'center'
+  for (let r = 0; r <= DATA.rounds; r += 10) ctx.fillText(r, sx(r), Y0 + 26)
+  ctx.save(); ctx.translate(70, (Y0 + Y1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = INK; ctx.font = F(400, 20); ctx.fillText('joined', 0, 0); ctx.restore()
+  worlds.forEach(world => {
+    const c = DATA.worlds[world].curve
+    ctx.strokeStyle = COLOUR[world]; ctx.lineWidth = 4; ctx.lineJoin = 'round'
+    ctx.setLineDash(world === 'local' ? [10, 8] : [])
+    ctx.beginPath()
+    for (let r = 0; r <= t; r++) r ? ctx.lineTo(sx(r), sy(c[r] / 10)) : ctx.moveTo(sx(r), sy(c[r] / 10))
+    ctx.stroke(); ctx.setLineDash([])
+    ctx.beginPath(); ctx.fillStyle = COLOUR[world]; ctx.arc(sx(t), sy(c[t] / 10), 6, 0, 2 * Math.PI); ctx.fill()
+  })
+  ctx.textAlign = 'left'; ctx.font = F(400, 18); ctx.fillStyle = MUTED
+  ctx.fillText('one run of 100 (run #1) · the slide shows the average of all 100', X0, 1040)
+}
+
+document.fonts.load('700 30px "Shantell Sans"').then(() => {
+  draw(parseInt(location.hash.slice(1), 10) || 0)
+  // record.py reads the exact 1920x1080 frame from here (a window screenshot can be cut short).
+  document.body.dataset.png = document.getElementById('c').toDataURL('image/png')
+})
+</script>
+</body>
+</html>

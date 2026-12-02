@@ -1,0 +1,29 @@
+<svg width="1320" height="560" viewBox="0 0 1320 560" fill="none" aria-label="Simulation: share of 1,000 people who joined the trend per round, in three network worlds">
+<line x1="120" y1="470" x2="1220" y2="470" stroke="#1A1A1A" stroke-width="2.2"/>
+<line x1="120" y1="470" x2="120" y2="50" stroke="#1A1A1A" stroke-width="2.2"/>
+<line x1="120" y1="367.5" x2="1220" y2="367.5" stroke="#E4E6EA" stroke-width="1.5"/>
+<text x="106" y="375.5" text-anchor="end" font-family="Shantell Sans" font-size="22" fill="#767B84">25%</text>
+<line x1="120" y1="265.0" x2="1220" y2="265.0" stroke="#E4E6EA" stroke-width="1.5"/>
+<text x="106" y="273.0" text-anchor="end" font-family="Shantell Sans" font-size="22" fill="#767B84">50%</text>
+<line x1="120" y1="162.5" x2="1220" y2="162.5" stroke="#E4E6EA" stroke-width="1.5"/>
+<text x="106" y="170.5" text-anchor="end" font-family="Shantell Sans" font-size="22" fill="#767B84">75%</text>
+<line x1="120" y1="60.0" x2="1220" y2="60.0" stroke="#E4E6EA" stroke-width="1.5"/>
+<text x="106" y="68.0" text-anchor="end" font-family="Shantell Sans" font-size="22" fill="#767B84">100%</text>
+<text x="120.0" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">0</text>
+<text x="303.33333333333337" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">10</text>
+<text x="486.6666666666667" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">20</text>
+<text x="670.0" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">30</text>
+<text x="853.3333333333334" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">40</text>
+<text x="1036.6666666666665" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">50</text>
+<text x="1220.0" y="504" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#767B84">60</text>
+<text x="670.0" y="546" text-anchor="middle" font-family="Shantell Sans" font-size="24" fill="#1A1A1A">rounds (days)</text>
+<text x="36" y="265.0" text-anchor="middle" transform="rotate(-90 36 265.0)" font-family="Shantell Sans" font-size="24" fill="#1A1A1A">people who joined</text>
+<line x1="395.0" y1="470" x2="395.0" y2="90" stroke="#D45B6E" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="395.0" y="78" text-anchor="middle" font-family="Shantell Sans" font-size="22" fill="#D45B6E">TV show</text>
+<polyline points="120.0,467.9 138.3,467.1 156.7,466.3 175.0,465.5 193.3,464.7 211.7,463.9 230.0,463.4 248.3,463.0 266.7,462.6 285.0,462.2 303.3,461.8 321.7,461.4 340.0,461.4 358.3,461.0 376.7,461.0 395.0,460.6 413.3,460.6 431.7,460.2 450.0,460.2 468.3,459.8 486.7,459.8 505.0,459.8 523.3,459.8 541.7,459.3 560.0,459.3 578.3,459.3 596.7,459.3 615.0,459.3 633.3,459.3 651.7,459.3 670.0,459.3 688.3,459.3 706.7,459.3 725.0,459.3 743.3,458.9 761.7,458.9 780.0,458.9 798.3,458.9 816.7,458.9 835.0,458.9 853.3,458.9 871.7,458.9 890.0,458.9 908.3,458.9 926.7,458.9 945.0,458.9 963.3,458.9 981.7,458.9 1000.0,458.9 1018.3,458.9 1036.7,458.9 1055.0,458.9 1073.3,458.9 1091.7,458.9 1110.0,458.9 1128.3,458.9 1146.7,458.9 1165.0,458.9 1183.3,458.9 1201.7,458.9 1220.0,458.9" stroke="#767B84" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+<text x="1220" y="444.93" text-anchor="end" font-family="Shantell Sans" font-size="26" font-weight="700" fill="#767B84">A · local only · 3%</text>
+<polyline points="120.0,467.9 138.3,467.1 156.7,466.3 175.0,465.5 193.3,464.7 211.7,463.9 230.0,463.4 248.3,463.0 266.7,462.6 285.0,462.2 303.3,461.8 321.7,461.4 340.0,461.4 358.3,461.0 376.7,461.0 395.0,420.4 413.3,403.6 431.7,381.4 450.0,355.2 468.3,326.1 486.7,303.9 505.0,283.4 523.3,265.0 541.7,249.8 560.0,237.9 578.3,228.1 596.7,220.3 615.0,213.8 633.3,208.8 651.7,205.1 670.0,202.3 688.3,199.8 706.7,197.4 725.0,195.7 743.3,194.5 761.7,193.7 780.0,192.8 798.3,192.0 816.7,191.6 835.0,191.2 853.3,190.8 871.7,190.4 890.0,190.4 908.3,190.0 926.7,190.0 945.0,190.0 963.3,190.0 981.7,189.6 1000.0,189.6 1018.3,189.6 1036.7,189.6 1055.0,189.6 1073.3,189.6 1091.7,189.6 1110.0,189.6 1128.3,189.6 1146.7,189.6 1165.0,189.6 1183.3,189.6 1201.7,189.6 1220.0,189.6" stroke="#D45B6E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="175.55999999999995" text-anchor="end" font-family="Shantell Sans" font-size="26" font-weight="700" fill="#D45B6E">B · TV shock · 68%</text>
+<polyline points="120.0,467.9 138.3,467.1 156.7,465.9 175.0,464.7 193.3,462.6 211.7,460.6 230.0,457.7 248.3,453.6 266.7,449.1 285.0,442.9 303.3,436.0 321.7,426.9 340.0,417.1 358.3,406.4 376.7,394.6 395.0,381.9 413.3,369.1 431.7,356.0 450.0,342.9 468.3,330.6 486.7,317.9 505.0,306.8 523.3,296.2 541.7,285.9 560.0,277.3 578.3,268.7 596.7,261.7 615.0,254.8 633.3,248.6 651.7,243.7 670.0,239.2 688.3,235.1 706.7,231.8 725.0,229.3 743.3,226.5 761.7,224.8 780.0,222.8 798.3,221.5 816.7,219.9 835.0,219.1 853.3,217.8 871.7,217.0 890.0,216.2 908.3,215.8 926.7,215.0 945.0,214.6 963.3,214.2 981.7,213.8 1000.0,213.3 1018.3,212.9 1036.7,212.9 1055.0,212.5 1073.3,212.5 1091.7,212.1 1110.0,212.1 1128.3,212.1 1146.7,211.7 1165.0,211.7 1183.3,211.7 1201.7,211.7 1220.0,211.7" stroke="#2F80C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220" y="245.7" text-anchor="end" font-family="Shantell Sans" font-size="26" font-weight="700" fill="#2F80C8">C · online · 63%</text>
+</svg>
