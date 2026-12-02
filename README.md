@@ -45,10 +45,25 @@ You need Python 3 and nothing else.
 
 ```sh
 python3 sim.py      # prints the results, writes results.json and chart.svg (about 1 second)
+python3 sim.py --people 100000   # the same game with 100,000 people (about 2 minutes)
 python3 record.py   # records one run as game.mp4 (needs Google Chrome and ffmpeg, about 1 minute)
 ```
 
 [game.mp4](game.mp4) shows one run of all three worlds side by side, sped up to 4 rounds per second.
+
+## 100,000 people
+
+For fun, the same rules with 100 times more people: 5,000 friend groups of 20, about 410,000 friendships per world. The 5 big accounts in world C scale up too, so each one still reaches 6% of everyone (6,000 followers). The settings check only runs for the 1,000-person model.
+
+![Share of 100,000 people who joined the trend in each world](chart_100k.svg)
+
+| World | People reached (average of 100 runs) |
+|---|---|
+| A · local only | 26 people out of 100,000 (68 at most) |
+| B · TV shock | 67,700 (68%) |
+| C · online | 63,000 (63%) |
+
+The shares barely move from the 1,000-person model, so the result isn't a side effect of the model being small.
 
 ## Limits
 

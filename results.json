@@ -1,4 +1,6 @@
 {
+ "people": 1000,
+ "runs": 100,
  "local": {
   "label": "A: 1976, local only",
   "links_mean": 4100,

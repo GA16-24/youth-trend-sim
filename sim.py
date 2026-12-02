@@ -1,6 +1,7 @@
 """How a youth trend spreads in 3 network worlds. Standard library only.
 
-Run:  python3 sim.py        -> prints results, writes results.json and chart.svg
+Run:  python3 sim.py                  -> 1,000 people: results.json and chart.svg
+      python3 sim.py --people 100000   -> 100,000 people: results_100k.json and chart_100k.svg
 
 The model (agent-based, SIR-style):
   * 1,000 people live in 50 friend groups of 20 (school, club, estate).
@@ -10,6 +11,7 @@ The model (agent-based, SIR-style):
   * Once someone joins, they stay excited (and pass it on) for 4 rounds, then move on.
   * 5 people in one group start the trend. 60 rounds. 100 runs per world, fixed seeds.
 """
+import argparse
 import json
 import random
 import statistics
@@ -22,6 +24,13 @@ SEEDS, ROUNDS, RUNS = 5, 60, 100
 TV_ROUND, TV_SHARE = 15, 0.10    # world B: on round 15, 10% of people see it on TV
 REWIRE = 0.10                    # world C: 10% of friendships go to someone anywhere
 HUBS, FOLLOWERS = 5, 60          # world C: 5 big accounts, 60 followers each
+
+
+def configure(people, runs):
+    """Scale the model. Groups stay at 20; big accounts keep reaching 6% of people each."""
+    global N, RUNS, FOLLOWERS
+    assert people % GROUP == 0 and people >= 10 * GROUP, 'people must be a multiple of 20, at least 200'
+    N, RUNS, FOLLOWERS = people, runs, people * 6 // 100
 
 WORLDS = {
     'local': 'A: 1976, local only',
@@ -107,7 +116,13 @@ def first_round(curve, share):
 
 
 def main():
-    results = {}
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--people', type=int, default=1000)
+    ap.add_argument('--runs', type=int, default=100)
+    args = ap.parse_args()
+    configure(args.people, args.runs)
+    suffix = '' if N == 1000 else f'_{N // 1000}k'
+    results = {'people': N, 'runs': RUNS}
     for world, label in WORLDS.items():
         curves, links = zip(*(run(world, seed) for seed in range(RUNS)))
         # Self-check: worlds are compared fairly and curves only go up.
@@ -125,14 +140,15 @@ def main():
             'rounds_to_10pct_mean_curve': first_round([x * N / 100 for x in mean_curve], 0.10),
             'mean_curve_pct': mean_curve,
         }
-    lk = [r['links_mean'] for r in results.values()]
+    lk = [results[w]['links_mean'] for w in WORLDS]
     assert max(lk) - min(lk) <= 0.01 * max(lk), f'worlds must have the same number of friendships: {lk}'
-    results['sensitivity'] = sensitivity()
-    with open('results.json', 'w') as f:
+    if N == 1000:  # the settings check only runs for the main model
+        results['sensitivity'] = sensitivity()
+    with open(f'results{suffix}.json', 'w') as f:
         json.dump(results, f, indent=1)
     for r in (results[w] for w in WORLDS):
         print({k: v for k, v in r.items() if k != 'mean_curve_pct'})
-    write_svg(results)
+    write_svg(results, f'chart{suffix}.svg')
 
 
 def sensitivity():
@@ -149,14 +165,14 @@ def sensitivity():
     return out
 
 
-def write_svg(results):
+def write_svg(results, path):
     # Deck style: Shantell Sans, plain black axes, blue / rose / grey lines.
     W, H, X0, Y0, X1, Y1 = 1320, 560, 120, 470, 1220, 60
     colour = {'local': '#767B84', 'tv': '#D45B6E', 'online': '#2F80C8'}
     dash = {'local': ' stroke-dasharray="10 8"', 'tv': '', 'online': ''}
     sx = lambda t: X0 + (X1 - X0) * t / ROUNDS
     sy = lambda pct: Y0 - (Y0 - Y1) * pct / 100
-    out = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" fill="none" aria-label="Simulation: share of 1,000 people who joined the trend per round, in three network worlds">',
+    out = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" fill="none" aria-label="Simulation: share of {N:,} people who joined the trend per round, in three network worlds">',
            f'<line x1="{X0}" y1="{Y0}" x2="{X1}" y2="{Y0}" stroke="#1A1A1A" stroke-width="2.2"/>',
            f'<line x1="{X0}" y1="{Y0}" x2="{X0}" y2="{Y1 - 10}" stroke="#1A1A1A" stroke-width="2.2"/>']
     for pct in (25, 50, 75, 100):
@@ -177,7 +193,7 @@ def write_svg(results):
         end = r['mean_curve_pct'][-1]
         out.append(f'<text x="{X1}" y="{sy(end) + offset[world]}" text-anchor="end" font-family="Shantell Sans" font-size="26" font-weight="700" fill="{colour[world]}">{name[world]} · {end:.0f}%</text>')
     out.append('</svg>')
-    with open('chart.svg', 'w') as f:
+    with open(path, 'w') as f:
         f.write('\n'.join(out))
 
 
