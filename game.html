@@ -20,7 +20,13 @@ function pos(world, p, ox, cx, cy) {
   const w = DATA.worlds[world]
   const hub = w.hubs.indexOf(p)
   if (hub >= 0) { const a = hub / w.hubs.length * 2 * Math.PI; return [ox + cx + 36 * Math.cos(a), cy + 36 * Math.sin(a)] }
-  const groups = 1000 / DATA.group, g = Math.floor(p / DATA.group), i = p % DATA.group
+  const groups = DATA.people / DATA.group, g = Math.floor(p / DATA.group), i = p % DATA.group
+  if (DATA.people > 5000) {
+    // Too many people for blocks: scatter each group inside its own thin slice of a ring band.
+    const h1 = ((p * 2654435761) >>> 0) / 2 ** 32, h2 = ((p * 2246822519 + 3266489917) >>> 0) / 2 ** 32
+    const a = (g + h1) / groups * 2 * Math.PI - Math.PI / 2, r = 120 + 125 * h2
+    return [ox + cx + r * Math.cos(a), cy + r * Math.sin(a)]
+  }
   const a = g / groups * 2 * Math.PI - Math.PI / 2
   // 20 people per group in a 4 x 5 block, placed on a ring of 50 groups
   const gx = ox + cx + 238 * Math.cos(a), gy = cy + 238 * Math.sin(a)
@@ -32,10 +38,10 @@ function draw(t) {
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1920, 1080)
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = INK; ctx.font = F(700, 46); ctx.textAlign = 'left'
-  ctx.fillText('the game running: one trend, three worlds', 60, 80)
+  ctx.fillText(`the game running: ${DATA.people.toLocaleString('en-GB')} people, three worlds`, 60, 80)
   ctx.textAlign = 'right'; ctx.font = F(700, 46); ctx.fillText(`round ${t} / ${DATA.rounds}`, 1860, 80)
   ctx.font = F(400, 22); ctx.fillStyle = MUTED
-  ctx.fillText('sped up: 4 rounds per second', 1860, 114)
+  ctx.fillText(`sped up: ${DATA.fps} rounds per second`, 1860, 114)
   ctx.textAlign = 'left'
   ctx.fillText('grey = not yet · bright red = excited, passing it on · pale red = joined, moved on', 60, 114)
 
@@ -51,7 +57,17 @@ function draw(t) {
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
     }
     let joined = 0
+    if (DATA.people > 5000) {
+      // One pixel-sized square per person, drawn grey, then pale, then bright, so the bright ones stay on top.
+      const state = w.joined_at.map(j => j === null || j > t ? 0 : t - j <= DATA.excited ? 2 : 1)
+      joined = state.filter(s => s).length
+      for (const [s, fill, size] of [[0, '#D5D9DF', 1.4], [1, '#F2BCC5', 1.6], [2, ROSE, 2.2]]) {
+        ctx.fillStyle = fill
+        state.forEach((st, p) => { if (st === s && !w.hubs.includes(p)) { const [x, y] = pos(world, p, ox, cx, cy); ctx.fillRect(x, y, size, size) } })
+      }
+    }
     w.joined_at.forEach((j, p) => {
+      if (DATA.people > 5000 && !w.hubs.includes(p)) return
       const [x, y] = pos(world, p, ox, cx, cy)
       const isHub = w.hubs.includes(p)
       let fill = '#D5D9DF', r = 2.4
@@ -72,7 +88,12 @@ function draw(t) {
       ctx.font = F(400, 20); ctx.fillText('1 in 10 people see it', ox + cx, cy + 26)
     }
     ctx.fillStyle = INK; ctx.font = F(700, 30)
-    ctx.fillText(`${joined} joined (${Math.round(joined / 10)}%)`, ox + cx, 712)
+    const pct = joined / DATA.people * 100
+    ctx.fillText(`${joined.toLocaleString('en-GB')} joined (${pct > 0 && pct < 1 ? '<1' : Math.round(pct)}%)`, ox + cx, 712)
+    if (world === 'local' && DATA.people > 5000) {
+      ctx.fillStyle = ROSE; ctx.font = F(400, 22)
+      ctx.fillText('↑ stuck in one thin slice', ox + cx, cy - 4); ctx.fillText('at the top', ox + cx, cy + 24)
+    }
   })
 
   // Live chart of all three worlds
@@ -93,9 +114,9 @@ function draw(t) {
     ctx.strokeStyle = COLOUR[world]; ctx.lineWidth = 4; ctx.lineJoin = 'round'
     ctx.setLineDash(world === 'local' ? [10, 8] : [])
     ctx.beginPath()
-    for (let r = 0; r <= t; r++) r ? ctx.lineTo(sx(r), sy(c[r] / 10)) : ctx.moveTo(sx(r), sy(c[r] / 10))
+    for (let r = 0; r <= t; r++) r ? ctx.lineTo(sx(r), sy(c[r] / DATA.people * 100)) : ctx.moveTo(sx(r), sy(c[r] / DATA.people * 100))
     ctx.stroke(); ctx.setLineDash([])
-    ctx.beginPath(); ctx.fillStyle = COLOUR[world]; ctx.arc(sx(t), sy(c[t] / 10), 6, 0, 2 * Math.PI); ctx.fill()
+    ctx.beginPath(); ctx.fillStyle = COLOUR[world]; ctx.arc(sx(t), sy(c[t] / DATA.people * 100), 6, 0, 2 * Math.PI); ctx.fill()
   })
   ctx.textAlign = 'left'; ctx.font = F(400, 18); ctx.fillStyle = MUTED
   ctx.fillText('one run of 100 (run #1) · the slide shows the average of all 100', X0, 1040)
